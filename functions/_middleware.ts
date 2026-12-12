@@ -5,7 +5,7 @@ import { localeForPath, stripLocale } from "../src/lib/locale";
 import { type Page, pageMeta, pagePath } from "../src/lib/page-meta";
 import { OG_HEIGHT, OG_WIDTH } from "../src/lib/render-og-image";
 
-const TRAILING_SLASH_RE = /\/$/;
+const TRAILING_SLASHES_RE = /\/+$/;
 
 class MetaContentRewriter {
   constructor(private readonly content: string) {}
@@ -51,14 +51,10 @@ export const onRequest: PagesFunction = async ({ request, next }) => {
 
   if (url.pathname === "/og" || url.pathname === "/og/") return next();
 
-  const response = await next();
-  const contentType = response.headers.get("content-type") || "";
-  if (response.status !== 200 || !contentType.includes("text/html"))
-    return response;
-
-  const locale = localeForPath(url.pathname);
-  const barePath =
-    stripLocale(url.pathname).replace(TRAILING_SLASH_RE, "") || "/";
+  const path =
+    url.pathname.toLowerCase().replace(TRAILING_SLASHES_RE, "") || "/";
+  const locale = localeForPath(path);
+  const barePath = stripLocale(path) || "/";
   const page: Page | null =
     barePath === "/"
       ? "create"
@@ -67,6 +63,20 @@ export const onRequest: PagesFunction = async ({ request, next }) => {
         : barePath === "/about"
           ? "about"
           : null;
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    path !== url.pathname &&
+    page &&
+    pagePath(locale, page) === path
+  ) {
+    url.pathname = path;
+    return Response.redirect(url.href, 301);
+  }
+  const response = await next();
+  const contentType = response.headers.get("content-type") || "";
+  if (response.status !== 200 || !contentType.includes("text/html"))
+    return response;
+
   if (!page) {
     const headers = new Headers(response.headers);
     headers.set("X-Robots-Tag", "noindex");
