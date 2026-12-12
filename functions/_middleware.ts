@@ -49,11 +49,12 @@ export const onRequest: PagesFunction = async ({ request, next }) => {
     );
   }
 
-  if (url.pathname.startsWith("/og")) return next();
+  if (url.pathname === "/og" || url.pathname === "/og/") return next();
 
   const response = await next();
   const contentType = response.headers.get("content-type") || "";
-  if (!contentType.includes("text/html")) return response;
+  if (response.status !== 200 || !contentType.includes("text/html"))
+    return response;
 
   const locale = localeForPath(url.pathname);
   const barePath =
@@ -66,7 +67,11 @@ export const onRequest: PagesFunction = async ({ request, next }) => {
         : barePath === "/about"
           ? "about"
           : null;
-  if (!page) return response;
+  if (!page) {
+    const headers = new Headers(response.headers);
+    headers.set("X-Robots-Tag", "noindex");
+    return new Response(response.body, { status: 404, headers });
+  }
   const { title, description } = pageMeta[locale][page];
   const canonical = `${SITE_URL}${pagePath(locale, page)}`;
   const rewrite = new HTMLRewriter()
