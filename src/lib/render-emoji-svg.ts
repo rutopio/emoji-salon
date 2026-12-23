@@ -8,18 +8,30 @@ interface EmojiPair {
   customizedInner: string;
 }
 
+/** Valid pairs only; the last color for an index wins. */
+function parseOverride(override: string): Map<number, string> {
+  const colors = new Map<number, string>();
+  for (const pair of override.split("-")) {
+    const m = pair.match(PALETTE_OVERRIDE_RE);
+    if (m?.[1] && m[2]) colors.set(Number(m[1]), m[2].toLowerCase());
+  }
+  return colors;
+}
+
+/** One spelling for every override that renders the same colors. */
+export function normalizeOverride(override: string): string {
+  return [...parseOverride(override)]
+    .sort(([a], [b]) => a - b)
+    .map(([index, color]) => `${index}_${color}`)
+    .join("-");
+}
+
 /** Overrides address local indices in c, not global font palette indices. */
 function applyOverride(c: string[], override?: string): string[] {
   const colors = [...c];
   if (!override) return colors;
-  for (const pair of override.split("-")) {
-    const m = pair.match(PALETTE_OVERRIDE_RE);
-    if (m?.[1] && m[2]) {
-      const idx = Number(m[1]);
-      if (idx >= 0 && idx < colors.length)
-        colors[idx] = `#${m[2].toLowerCase()}`;
-    }
-  }
+  for (const [index, color] of parseOverride(override))
+    if (index < colors.length) colors[index] = `#${color}`;
   return colors;
 }
 
