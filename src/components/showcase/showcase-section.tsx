@@ -10,7 +10,7 @@ import { ButtonGroup } from "@rutopio/ui/button-group";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import DownloadDialog from "@/components/feedback/download-dialog";
+import { DownloadDialog } from "@/components/feedback/lazy-dialogs";
 import EmojiPreview from "@/components/showcase/emoji-preview";
 import ShowcaseShareDialog from "@/components/showcase/showcase-share-dialog";
 import { useEmojiSVG, useVariantSVG } from "@/hooks/use-emoji-svg";

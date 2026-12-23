@@ -54,6 +54,7 @@ test("showcase queries treat a missing result as a retryable failure rather than
             return { data: undefined, isPending: false };
           },
         },
+        "virtual:showcase-emoji": { default: {} },
         "@/lib/emoji-utils": {
           unicodeToEmoji: () => "😀",
           getEmojiLabel: () => "Smile",

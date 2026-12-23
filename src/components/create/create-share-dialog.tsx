@@ -1,4 +1,4 @@
-import ShareDialog from "@/components/feedback/share-dialog";
+import { ShareDialog } from "@/components/feedback/lazy-dialogs";
 import { useEmoji } from "@/contexts/emoji-context";
 import { useT } from "@/hooks/use-translation";
 

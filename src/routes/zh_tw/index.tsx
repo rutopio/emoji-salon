@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { EmojiSalonPage } from "@/components/pages/create-page";
 import { pageHead } from "@/lib/page-meta";
 import { prepareEmojiRoute } from "@/lib/prepare-emoji-route";
-import { EmojiSalonPage } from "@/routes/(index)/index";
 
 export const Route = createFileRoute("/zh_tw/")({
   component: EmojiSalonPage,

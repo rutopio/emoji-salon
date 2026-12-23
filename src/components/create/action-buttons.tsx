@@ -15,8 +15,8 @@ import {
   DrawerTitle,
 } from "@rutopio/ui/drawer";
 import { useState } from "react";
-import { EmojiPicker } from "@/components/create/emoji-picker";
-import DownloadDialog from "@/components/feedback/download-dialog";
+import { EmojiPicker } from "@/components/create/lazy-emoji-picker";
+import { DownloadDialog } from "@/components/feedback/lazy-dialogs";
 import {
   Tooltip,
   TooltipContent,

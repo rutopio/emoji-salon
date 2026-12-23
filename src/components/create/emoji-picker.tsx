@@ -9,7 +9,6 @@ import {
 } from "frimousse";
 import { useTheme } from "next-themes";
 
-import { useEmoji } from "@/contexts/emoji-context";
 import charMap from "@/data/twemoji-chars.json";
 import { useLocale } from "@/hooks/use-locale";
 import { useT } from "@/hooks/use-translation";
@@ -80,11 +79,11 @@ const LIST_COMPONENTS = {
   Emoji: EmojiButton,
 };
 
-interface EmojiPickerProps {
+export interface EmojiPickerProps {
   onEmojiSelect: (emoji: string, label: string) => void;
 }
 
-export function EmojiPicker({ onEmojiSelect }: EmojiPickerProps) {
+export default function EmojiPicker({ onEmojiSelect }: EmojiPickerProps) {
   const t = useT();
   const locale = useLocale();
   const { resolvedTheme } = useTheme();
@@ -114,15 +113,5 @@ export function EmojiPicker({ onEmojiSelect }: EmojiPickerProps) {
         />
       </Frimousse.Viewport>
     </Frimousse.Root>
-  );
-}
-
-export default function DesktopEmojiPicker() {
-  const { handleEmojiSelect } = useEmoji();
-
-  return (
-    <div className="hidden lg:block">
-      <EmojiPicker onEmojiSelect={handleEmojiSelect} />
-    </div>
   );
 }

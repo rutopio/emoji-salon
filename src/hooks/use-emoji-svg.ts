@@ -1,3 +1,4 @@
+import showcaseEmoji from "virtual:showcase-emoji";
 import { useQuery } from "@tanstack/react-query";
 import type { EmojiPathData } from "@/lib/emoji-path-data";
 import {
@@ -18,6 +19,7 @@ function useShowcaseEmojiData(unicode: string) {
       return data;
     },
     enabled: Boolean(emoji),
+    initialData: () => showcaseEmoji[unicode],
     staleTime: Number.POSITIVE_INFINITY,
   });
   return {

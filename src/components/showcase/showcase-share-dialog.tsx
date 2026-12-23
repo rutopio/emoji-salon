@@ -1,4 +1,4 @@
-import ShareDialog from "@/components/feedback/share-dialog";
+import { ShareDialog } from "@/components/feedback/lazy-dialogs";
 import { generateShareURL } from "@/lib/share-utils";
 
 interface ShowcaseShareDialogProps {
