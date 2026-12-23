@@ -15,7 +15,8 @@
     "verify:conventions": "node scripts/verify-repository-conventions.mjs",
     "check": "biome check . && tsc --noEmit -p tsconfig.json && tsc --noEmit -p functions/tsconfig.json && pnpm verify:conventions",
     "preview:cf": "pnpm build && wrangler pages dev dist",
-    "preprocess": "node scripts/build-emoji-data.mjs"
+    "preprocess": "node scripts/build-emoji-data.mjs",
+    "preprocess:picker": "node scripts/build-picker-data.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

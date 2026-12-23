@@ -12,6 +12,7 @@ import { useTheme } from "next-themes";
 import charMap from "@/data/twemoji-chars.json";
 import { useLocale } from "@/hooks/use-locale";
 import { useT } from "@/hooks/use-translation";
+import { PICKER_DATA_URL } from "@/lib/constants";
 
 const TRAILING_VARIATION_SELECTOR_RE = /\uFE0F$/;
 
@@ -90,6 +91,7 @@ export default function EmojiPicker({ onEmojiSelect }: EmojiPickerProps) {
   return (
     <Frimousse.Root
       locale={locale === "zh-TW" ? "zh-hant" : locale}
+      emojibaseUrl={PICKER_DATA_URL}
       onEmojiSelect={({ emoji, label }) => onEmojiSelect(emoji, label)}
       columns={8}
       className="bg-popover text-popover-foreground isolate flex h-[352px] w-[312px] flex-col rounded-[var(--radius)] border shadow-md"

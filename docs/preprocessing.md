@@ -100,6 +100,19 @@ python3 scripts/extract-cpal-map.py \
 Current font: [`@sableclient/twemoji-font@1.0.2`](https://github.com/SableClient/twemoji-font)
 (99.9% color coverage against jdecked/twemoji v17.0.3 SVGs).
 
+## Picker names and search tags
+
+The picker's categories, names and search tags come from
+[`emojibase-data`](https://github.com/milesj/emojibase) (MIT). The site hosts a
+pinned copy, reduced to the fields the picker reads, in
+`public/emojibase/<version>/`. To update it, change `VERSION` in
+`scripts/build-picker-data.mjs` and `PICKER_DATA_URL` in `src/lib/constants.ts`,
+then run:
+
+```bash
+pnpm preprocess:picker
+```
+
 ## Categories
 
 The script does not generate category data. If categories are added later,
