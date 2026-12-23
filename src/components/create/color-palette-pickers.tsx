@@ -52,17 +52,21 @@ function SwatchButton({ color, index, onClick }: SwatchButtonProps) {
   );
 }
 
-const ColorPickerPopover = lazy(() => import("./color-picker-popover"));
+const ColorPickerPopover = lazy(() =>
+  import("./color-picker-popover").catch(() => ({ default: NativeColorPicker }))
+);
 
 /** The color picker is a large download, so it waits for the first press. */
-function DesktopColorPicker(props: ColorPickerProps) {
-  const [requested, setRequested] = useState(false);
+function DesktopColorPicker({
+  requested,
+  onRequest,
+  ...props
+}: ColorPickerProps & {
+  requested: boolean;
+  onRequest: () => void;
+}) {
   const swatch = (
-    <SwatchButton
-      color={props.color}
-      index={props.index}
-      onClick={() => setRequested(true)}
-    />
+    <SwatchButton color={props.color} index={props.index} onClick={onRequest} />
   );
   if (!requested) return swatch;
   return (
@@ -73,7 +77,14 @@ function DesktopColorPicker(props: ColorPickerProps) {
 }
 
 export default function ColorPalettePickers() {
+  const { currentEmoji } = useEmoji();
+  return <Palette key={currentEmoji} />;
+}
+
+function Palette() {
   const { customizedPaletteColors, handleColorChange } = useEmoji();
+  // Only the latest press may open a popover when the shared chunk arrives.
+  const [requestedIndex, setRequestedIndex] = useState<number | null>(null);
 
   return (
     <div className="flex justify-center">
@@ -97,6 +108,8 @@ export default function ColorPalettePickers() {
               </div>
               <div className="hidden lg:block">
                 <DesktopColorPicker
+                  requested={requestedIndex === idx}
+                  onRequest={() => setRequestedIndex(idx)}
                   index={idx}
                   color={color}
                   onColorChange={onChange}

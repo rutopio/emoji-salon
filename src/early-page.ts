@@ -1,7 +1,7 @@
 // Inlined before the prerendered page by scripts/prerender.mjs, so keep its
 // imports small. It draws the visitor's emoji and records input until React
 // takes over; src/lib/early-input.ts replays that input.
-import type { EarlyInput } from "@/lib/early-input";
+import type { EarlyClick, EarlyInput } from "@/lib/early-input";
 import {
   emojiToUnicode,
   fetchEmojiData,
@@ -44,11 +44,12 @@ const early: EarlyInput = {
   field: null,
   edited: false,
   focused: false,
+  focusedControl: null,
   // The page holds variants for each screen size; only the visible one counts.
   controls: (region, key) =>
     [
       ...document.querySelectorAll<HTMLElement>(
-        `#root :is(${region}) :is(${CONTROLS})`
+        `#root :is(${region}) :is(${CONTROLS},a[href])`
       ),
     ].filter((el) => el.getClientRects().length > 0 && keyFor(el) === key),
   pageReady: () => draw(),
@@ -153,16 +154,20 @@ on("error", (event) => {
   )
     showError();
 });
-on("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  const control = event.target.closest<HTMLElement>(CONTROLS);
+function identify(control: Element | null): EarlyClick | null {
   const region = control?.closest("header,main,footer")?.tagName;
-  const key = control && keyFor(control);
-  if (!region || !key) return;
+  if (!region || !(control instanceof HTMLElement)) return null;
+  const key = keyFor(control);
+  if (!key) return null;
   const matches = early.controls(region, key);
   const index = matches.indexOf(control);
-  if (index >= 0)
-    early.clicks.push({ region, key, index, count: matches.length });
+  return index < 0 ? null : { region, key, index, count: matches.length };
+}
+
+on("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const click = identify(event.target.closest(CONTROLS));
+  if (click) early.clicks.push(click);
   // The native color picker is open now.
   if (inputOf(event, "color")) early.busy = true;
 });
@@ -185,15 +190,25 @@ on("change", (event) => {
 });
 on("focusin", (event) => {
   const search = inputOf(event, "search");
-  if (!search) return;
-  early.field = search;
-  early.focused = true;
+  early.focused = !!search;
+  if (search) early.field = search;
+  early.focusedControl =
+    event.target instanceof HTMLElement && !search
+      ? identify(event.target)
+      : null;
 });
 on("focusout", (event) => {
-  // React removing the focused field is not the user leaving it.
-  const search = inputOf(event, "search");
-  if (!search) return;
+  // A detached control was removed by React. Ignore a blur followed by
+  // focus on a different control in the same turn.
+  const previous = event.target;
   window.setTimeout(() => {
-    if (search.isConnected) early.focused = false;
+    if (
+      previous instanceof HTMLElement &&
+      previous.isConnected &&
+      document.activeElement === document.body
+    ) {
+      early.focused = false;
+      early.focusedControl = null;
+    }
   });
 });

@@ -27,6 +27,7 @@ export const translations: Record<
     "Share Link": "分享連結",
     "Search emoji": "搜尋表情符號",
     "Loading…": "載入中…",
+    "Could not load the emoji picker.": "無法載入表情符號選擇器。",
     "No emoji found.": "找不到表情符號。",
     Copy: "複製",
     "Free for personal and commercial use": "可免費用於個人及商業用途",
@@ -116,6 +117,8 @@ export const translations: Record<
     "Share Link": "リンクを共有",
     "Search emoji": "絵文字を検索",
     "Loading…": "読み込み中…",
+    "Could not load the emoji picker.":
+      "絵文字ピッカーを読み込めませんでした。",
     "No emoji found.": "絵文字が見つかりません。",
     Copy: "コピー",
     "Free for personal and commercial use": "個人・商用ともに無料で利用可能",

@@ -64,6 +64,7 @@ async function setup(t, { search = "", main = "", home = false } = {}) {
     URLSearchParams,
     AbortController: window.AbortController,
     Element: window.Element,
+    HTMLElement: window.HTMLElement,
     HTMLInputElement: window.HTMLInputElement,
     HTMLScriptElement: window.HTMLScriptElement,
     localStorage: window.localStorage,
@@ -178,4 +179,19 @@ test("a failed start offers an explicit retry and a slow one recovers", async (t
   assert.equal(failure.hidden, false);
   await replayEarlyInput();
   assert.equal(failure.isConnected, false);
+});
+
+test("keyboard focus follows the visible control without activating it", async (t) => {
+  const controls =
+    "<button hidden>Share</button><button>Share</button><button>Share</button>";
+  const { main, document, replayEarlyInput } = await setup(t, {
+    main: controls,
+  });
+  main.lastElementChild.focus();
+  main.innerHTML = controls;
+  let clicks = 0;
+  main.addEventListener("click", () => clicks++);
+  await replayEarlyInput();
+  assert.equal(document.activeElement === main.lastElementChild, true);
+  assert.equal(clicks, 0);
 });

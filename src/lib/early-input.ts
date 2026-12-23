@@ -20,6 +20,7 @@ export interface EarlyInput {
   field: HTMLInputElement | null;
   edited: boolean;
   focused: boolean;
+  focusedControl: EarlyClick | null;
   controls: (region: string, key: string) => HTMLElement[];
   /** Called once the prerendered markup is in the document. */
   pageReady: () => void;
@@ -78,6 +79,12 @@ export async function replayEarlyInput(): Promise<void> {
   if (early) {
     window.__earlyInput = undefined;
     early.stop();
+    if (early.focusedControl && document.activeElement === document.body) {
+      const { region, key, index, count } = early.focusedControl;
+      const matches = early.controls(region, key);
+      if (matches.length === count)
+        matches[index]?.focus({ preventScroll: true });
+    }
     await restoreField(early);
     for (const [key, color] of early.colors) {
       const [input] = early.controls("main", key);

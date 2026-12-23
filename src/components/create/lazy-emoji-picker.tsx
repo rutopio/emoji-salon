@@ -4,19 +4,28 @@ import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useT } from "@/hooks/use-translation";
 import type { EmojiPickerProps } from "./emoji-picker";
 
-function PickerLoading() {
+function PickerLoading({ failed = false }: { failed?: boolean }) {
   const t = useT();
   return (
     <div className="bg-popover text-muted-foreground flex h-[352px] w-[312px] items-center justify-center rounded-[var(--radius)] border text-sm shadow-md">
-      {t("Loading…")}
+      <span role="status">
+        {failed ? t("Could not load the emoji picker.") : t("Loading…")}
+      </span>
     </div>
   );
+}
+
+function PickerUnavailable() {
+  return <PickerLoading failed />;
 }
 
 let loadedPicker: ComponentType<EmojiPickerProps> | undefined;
 
 export async function loadEmojiPicker() {
-  const module = await import("./emoji-picker");
+  // Both the desktop preload and the mobile drawer can lose this chunk.
+  const module = await import("./emoji-picker").catch(() => ({
+    default: PickerUnavailable,
+  }));
   loadedPicker = module.default;
   return module;
 }
