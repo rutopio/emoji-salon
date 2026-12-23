@@ -97,6 +97,8 @@ function cjkFontFacesPlugin(): Plugin {
 }
 
 export default defineConfig({
+  // scripts/prerender.mjs reads the manifest, then deletes it.
+  build: { manifest: true },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),

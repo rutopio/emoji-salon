@@ -1,9 +1,9 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
+import { createRouter, type RouterHistory } from "@tanstack/react-router";
 
 import { routeTree } from "./routeTree.gen";
 
-export function getRouter() {
+export function getRouter(history?: RouterHistory) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -15,6 +15,7 @@ export function getRouter() {
 
   const router = createRouter({
     routeTree,
+    history,
     context: { queryClient },
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,

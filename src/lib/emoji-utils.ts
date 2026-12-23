@@ -183,7 +183,7 @@ export function getEmojiLabel(emoji: string): string {
   return (emojiNames as Record<string, string>)[emoji] || "";
 }
 
-function getRandomEmoji(): string {
+export function getRandomEmoji(): string {
   const randomIndex = Math.floor(Math.random() * DEFAULT_EMOJIS.length);
   return DEFAULT_EMOJIS[randomIndex] ?? "😀";
 }

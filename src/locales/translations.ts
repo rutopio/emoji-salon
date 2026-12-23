@@ -65,6 +65,8 @@ export const translations: Record<
     "Could not share this page.": "無法分享此頁面。",
     "Page link copied.": "頁面連結已複製。",
     "Could not copy the page link.": "無法複製頁面連結。",
+    "Could not load this page.": "無法載入此頁面。",
+    "Try again": "重試",
     "Could not load this emoji. Try another one.":
       "無法載入這個表情符號，請試試其他的。",
     "Colors reset to original.": "已恢復原始配色。",
@@ -153,6 +155,8 @@ export const translations: Record<
     "Could not share this page.": "ページを共有できませんでした。",
     "Page link copied.": "ページのリンクをコピーしました。",
     "Could not copy the page link.": "ページのリンクをコピーできませんでした。",
+    "Could not load this page.": "ページを読み込めませんでした。",
+    "Try again": "再試行",
     "Could not load this emoji. Try another one.":
       "この絵文字を読み込めませんでした。別の絵文字をお試しください。",
     "Colors reset to original.": "元の配色に戻しました。",

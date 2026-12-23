@@ -12,6 +12,12 @@ test("editor routes normalize stored or random selections without mutating prelo
     setItem: (key, value) => storage.set(key, value),
     removeItem: (key) => storage.delete(key),
   };
+  const utils = {
+    unicodeToEmoji: (value) => (value === "invalid" ? null : value),
+    emojiToUnicode: (value) => value,
+    getEmojiLabel: (value) => value,
+    getRandomEmoji: () => "random",
+  };
   const { prepareEmojiRoute: prepare } = await loadSource(
     new URL("../src/lib/prepare-emoji-route.ts", import.meta.url),
     {
@@ -23,12 +29,11 @@ test("editor routes normalize stored or random selections without mutating prelo
         "./emoji-query": {
           emojiQueryOptions: (emoji) => ({ queryKey: ["emoji", emoji] }),
         },
-        "./emoji-utils": {
-          unicodeToEmoji: (value) => (value === "invalid" ? null : value),
-          emojiToUnicode: (value) => value,
-          getEmojiLabel: (value) => value,
-          getRandomEmojiWithLabel: () => ({ emoji: "random", label: "Random" }),
-        },
+        "./emoji-utils": utils,
+        "./initial-emoji": await loadSource(
+          new URL("../src/lib/initial-emoji.ts", import.meta.url),
+          { globals: { localStorage }, imports: { "./emoji-utils": utils } }
+        ),
       },
     }
   );

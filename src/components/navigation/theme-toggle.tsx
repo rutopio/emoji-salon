@@ -6,6 +6,7 @@ export function ThemeToggle(props: ComponentProps<typeof BaseThemeToggle>) {
   const t = useT();
   return (
     <BaseThemeToggle
+      data-early-action="theme"
       toLightLabel={t("Switch to light mode")}
       toDarkLabel={t("Switch to dark mode")}
       {...props}

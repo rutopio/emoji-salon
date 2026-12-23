@@ -1,23 +1,13 @@
-import { QueryClientProvider } from "@tanstack/react-query";
-import { RouterProvider } from "@tanstack/react-router";
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-
 import "@/styles/globals.css";
-import { localeForPath, locales } from "@/lib/locale";
-
+import { createRoot } from "react-dom/client";
+import { loadEmojiPicker } from "@/components/create/lazy-emoji-picker";
+import { isDesktop } from "@/hooks/use-is-desktop";
+import { replayEarlyInput, whenInputSettles } from "@/lib/early-input";
+import { localeForPath, locales, stripLocale } from "@/lib/locale";
+import { App } from "./app";
 import { getRouter } from "./router";
 
-const { router, queryClient } = (() => {
-  const r = getRouter();
-  return { router: r, queryClient: r.options.context.queryClient };
-})();
-
-declare module "@tanstack/react-router" {
-  interface Register {
-    router: typeof router;
-  }
-}
+const router = getRouter();
 
 // Track the initial load and SPA navigations; gtag config disables automatic page views.
 function syncDocumentLanguage(pathname: string) {
@@ -39,15 +29,24 @@ router.subscribe("onResolved", ({ fromLocation, toLocation }) => {
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element #root not found");
+
+// The prerendered page stays visible until React can draw all of it at once.
+const loading: Promise<unknown>[] = [router.load()];
+if (isDesktop() && stripLocale(window.location.pathname) === "/")
+  loading.push(loadEmojiPicker());
+try {
+  await Promise.all(loading);
+} catch (error) {
+  window.__earlyInput?.showError();
+  throw error;
+}
+await whenInputSettles();
+
 // The server keeps these tags for crawlers. TanStack Router owns their client
 // versions, so remove the static copies before HeadContent mounts.
 for (const node of document.querySelectorAll("[data-static-meta]")) {
   node.remove();
 }
 createRoot(rootElement).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>
+  <App router={router} onReady={replayEarlyInput} />
 );

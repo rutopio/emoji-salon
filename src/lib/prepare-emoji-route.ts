@@ -1,39 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
 import { emojiQueryOptions } from "./emoji-query";
-import {
-  emojiToUnicode,
-  getEmojiLabel,
-  getRandomEmojiWithLabel,
-  unicodeToEmoji,
-} from "./emoji-utils";
-
-export interface EmojiSearchParams {
-  emoji?: string;
-  palette?: string;
-}
+import { emojiToUnicode, getEmojiLabel } from "./emoji-utils";
+import { type EmojiSearchParams, selectInitialEmoji } from "./initial-emoji";
 
 export function resolveInitialEmoji(search: EmojiSearchParams) {
-  const fromURL = search.emoji && unicodeToEmoji(search.emoji);
-  if (fromURL)
-    return {
-      emoji: fromURL,
-      label: getEmojiLabel(fromURL),
-      palette: search.palette,
-    };
-  try {
-    const stored = localStorage.getItem("emojisalon:emoji");
-    const emoji = stored && unicodeToEmoji(stored);
-    if (emoji)
-      return {
-        emoji,
-        label: getEmojiLabel(emoji),
-        palette: localStorage.getItem("emojisalon:palette") || undefined,
-      };
-  } catch {
-    // A random selection also works when storage is unavailable.
-  }
-  return { ...getRandomEmojiWithLabel(), palette: undefined };
+  const { emoji, palette } = selectInitialEmoji(search);
+  return { emoji, label: getEmojiLabel(emoji), palette };
 }
 
 /** Normalize the starting URL before the editor mounts. Preloading has no side effects. */

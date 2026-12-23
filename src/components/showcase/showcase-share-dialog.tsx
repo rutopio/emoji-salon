@@ -23,7 +23,7 @@ export default function ShowcaseShareDialog({
   customizedPaletteColors,
   originalPaletteColors,
 }: ShowcaseShareDialogProps) {
-  const shareUrl = generateShareURL(emoji, palette);
+  const shareUrl = open ? generateShareURL(emoji, palette) : "";
 
   return (
     <ShareDialog

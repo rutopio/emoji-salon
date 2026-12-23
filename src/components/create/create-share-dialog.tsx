@@ -18,7 +18,7 @@ export default function CreateShareDialog() {
     <ShareDialog
       open={shareDialogOpen}
       onOpenChange={setShareDialogOpen}
-      shareUrl={window.location.href}
+      shareUrl={shareDialogOpen ? window.location.href : ""}
       svgHTML={svgHTML}
       emojiLabel={`${t("Customized emoji")} ${t(currentEmojiLabel || currentEmoji)}`}
       emoji={currentEmoji}

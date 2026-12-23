@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { type ComponentType, lazy, Suspense, useState } from "react";
 import { useEmoji } from "@/contexts/emoji-context";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useT } from "@/hooks/use-translation";
@@ -13,10 +13,18 @@ function PickerLoading() {
   );
 }
 
-export const loadEmojiPicker = () => import("./emoji-picker");
-const Picker = lazy(loadEmojiPicker);
+let loadedPicker: ComponentType<EmojiPickerProps> | undefined;
+
+export async function loadEmojiPicker() {
+  const module = await import("./emoji-picker");
+  loadedPicker = module.default;
+  return module;
+}
+const LazyPicker = lazy(loadEmojiPicker);
 
 export function EmojiPicker(props: EmojiPickerProps) {
+  // lazy() shows its fallback briefly even when the module is already loaded.
+  const [Picker] = useState(() => loadedPicker ?? LazyPicker);
   return (
     <Suspense fallback={<PickerLoading />}>
       <Picker {...props} />

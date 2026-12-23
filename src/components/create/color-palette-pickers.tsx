@@ -5,11 +5,12 @@ import { useT } from "@/hooks/use-translation";
 export interface ColorPickerProps {
   /** Hex color. */
   color: string;
+  index: number;
   onColorChange: (color: string) => void;
 }
 
 // Native inputs avoid popover drag and dismissal conflicts on touch devices.
-function NativeColorPicker({ color, onColorChange }: ColorPickerProps) {
+function NativeColorPicker({ color, index, onColorChange }: ColorPickerProps) {
   const t = useT();
   return (
     <label
@@ -19,6 +20,7 @@ function NativeColorPicker({ color, onColorChange }: ColorPickerProps) {
     >
       <input
         type="color"
+        data-early-action={`color-${index}`}
         value={color}
         onChange={(e) => onColorChange(e.target.value)}
         className="absolute inset-0 size-full opacity-0"
@@ -29,15 +31,17 @@ function NativeColorPicker({ color, onColorChange }: ColorPickerProps) {
 
 interface SwatchButtonProps {
   color: string;
+  index: number;
   onClick?: () => void;
 }
 
 // Looks like the popover's own trigger, which replaces it.
-function SwatchButton({ color, onClick }: SwatchButtonProps) {
+function SwatchButton({ color, index, onClick }: SwatchButtonProps) {
   const t = useT();
   return (
     <button
       type="button"
+      data-early-action={`color-${index}`}
       aria-label={`${t("Pick color")} ${color}`}
       aria-haspopup="dialog"
       aria-expanded={false}
@@ -54,7 +58,11 @@ const ColorPickerPopover = lazy(() => import("./color-picker-popover"));
 function DesktopColorPicker(props: ColorPickerProps) {
   const [requested, setRequested] = useState(false);
   const swatch = (
-    <SwatchButton color={props.color} onClick={() => setRequested(true)} />
+    <SwatchButton
+      color={props.color}
+      index={props.index}
+      onClick={() => setRequested(true)}
+    />
   );
   if (!requested) return swatch;
   return (
@@ -69,7 +77,10 @@ export default function ColorPalettePickers() {
 
   return (
     <div className="flex justify-center">
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      <div
+        data-early-palette
+        className="flex flex-wrap items-center justify-center gap-2"
+      >
         {customizedPaletteColors.map((color, idx) => {
           // Palette slots stay stable while colors change or repeat; color keys would remount the picker.
           const key = `palette-${idx}`;
@@ -78,10 +89,18 @@ export default function ColorPalettePickers() {
           return (
             <div key={key}>
               <div className="lg:hidden">
-                <NativeColorPicker color={color} onColorChange={onChange} />
+                <NativeColorPicker
+                  index={idx}
+                  color={color}
+                  onColorChange={onChange}
+                />
               </div>
               <div className="hidden lg:block">
-                <DesktopColorPicker color={color} onColorChange={onChange} />
+                <DesktopColorPicker
+                  index={idx}
+                  color={color}
+                  onColorChange={onChange}
+                />
               </div>
             </div>
           );

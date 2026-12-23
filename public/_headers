@@ -1,3 +1,7 @@
+# Hashed build assets: the name changes when the content does.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Self-hosted font is content-stable (manual woff2, path not hashed) → immutable.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

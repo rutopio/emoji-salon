@@ -22,6 +22,7 @@ export default function EmojiDisplay({
       <div className="hidden items-center justify-center lg:flex">
         <div
           role="img"
+          data-early-art="reference"
           aria-label={label}
           // biome-ignore lint/security/noDangerouslySetInnerHtml: SVG is generated from bundled emoji paths and validated palette colors.
           dangerouslySetInnerHTML={{ __html: svgContent }}
@@ -35,6 +36,7 @@ export default function EmojiDisplay({
     <div className="my-8 flex items-center justify-center lg:my-0">
       <div
         role="img"
+        data-early-art="customized"
         aria-label={label}
         // biome-ignore lint/security/noDangerouslySetInnerHtml: SVG is generated from bundled emoji paths and validated palette colors.
         dangerouslySetInnerHTML={{ __html: svgContent }}

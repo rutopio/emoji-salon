@@ -10,7 +10,7 @@ import {
   Outlet,
   useLocation,
 } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 import { NotFound } from "@/components/layout/not-found";
 import { ThemeProvider } from "@/providers/theme-provider";
 
@@ -72,11 +72,24 @@ function RootComponent() {
   );
 }
 
+// The first page replaces identical prerendered markup, so it must not fade in.
+// Classes match PageTransition.
+function StaticPage({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-full w-full min-w-0 flex-auto flex-col">
+      {children}
+    </div>
+  );
+}
+
 function AnimatedOutlet() {
   const pathname = useLocation({ select: (location) => location.pathname });
+  const [entryPath, setEntryPath] = useState<string | null>(pathname);
+  if (entryPath !== null && entryPath !== pathname) setEntryPath(null);
+  const Page = entryPath === pathname ? StaticPage : PageTransition;
   return (
-    <PageTransition key={pathname}>
+    <Page key={pathname}>
       <Outlet />
-    </PageTransition>
+    </Page>
   );
 }

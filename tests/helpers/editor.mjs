@@ -48,6 +48,7 @@ export async function editorHarness(extraGlobals = {}, extraImports = {}) {
         .join("-"),
     parsePaletteString: (_, colors) => colors,
     getRandomColor: () => "#123456",
+    getRandomEmoji: () => "random",
     getRandomEmojiWithLabel: () => ({ emoji: "random", label: "Random" }),
     triggerDownload() {},
   };
@@ -80,6 +81,10 @@ export async function editorHarness(extraGlobals = {}, extraImports = {}) {
       imports: { "@tanstack/react-query": query, "./emoji-utils": utils },
     }
   );
+  const initialEmoji = await loadSource(
+    new URL("../../src/lib/initial-emoji.ts", import.meta.url),
+    { globals, imports: { "./emoji-utils": utils } }
+  );
   const emojiRoute = await loadSource(
     new URL("../../src/lib/prepare-emoji-route.ts", import.meta.url),
     {
@@ -88,6 +93,7 @@ export async function editorHarness(extraGlobals = {}, extraImports = {}) {
         "@tanstack/react-router": { redirect: (value) => value },
         "./emoji-query": emojiQuery,
         "./emoji-utils": utils,
+        "./initial-emoji": initialEmoji,
       },
     }
   );

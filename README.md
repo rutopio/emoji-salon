@@ -140,7 +140,7 @@ Use Node.js 26.13.0 (`nvm use`) and pnpm 12.18.0, as pinned in
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev` | Start the Vite development server. |
-| `pnpm build` | Run `check`, then create the production output in `dist/`. |
+| `pnpm build` | Run `check`, create the production output in `dist/`, then write the HTML of every localized page (`scripts/prerender.mjs`). |
 | `pnpm format` | Format code, organize imports and apply safe Biome lint fixes. |
 | `pnpm check` | Check formatting, lint rules, and types for the browser and Pages Functions. |
 | `pnpm preview` | Serve the existing production build locally. |
